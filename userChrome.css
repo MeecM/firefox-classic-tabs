@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Firefox 162+ — classic tab strip for the Nova design
+   --------------------------------------------------------------------------
+   Nova makes tabs 32px tall with a 24px corner radius (full pills). This file
+   puts the pre-Nova tab strip back: 36px tabs, 4px above/below, small corners,
+   no violet-to-orange outline on the active tab, and no toolbar gradient.
+
+   It is written to keep working after Firefox 162 removes
+   browser.nova.enabled: it overrides Nova's values directly instead of
+   relying on the old pref.
+
+   Everything is optional. The four values below are the main knobs.
+   ========================================================================== */
+
+:root {
+  /* 0 = fully square, 4 = squarer than 156, 8 = exact pre-Nova radius */
+  --uc-tab-radius: 4px;
+
+  /* Pre-Nova horizontal tab strip */
+  --uc-tab-height: 36px;
+  --uc-tab-margin-block: 4px;
+
+  /* Shared radius for toolbar buttons / URL bar (pre-Nova used 8px) */
+  --uc-corner-radius: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Tabs: shape, size, and the active-tab outline
+   -------------------------------------------------------------------------- */
+
+:root {
+  --tab-border-radius: var(--uc-tab-radius) !important;
+
+  /* Nova draws an animated violet→orange frame around the selected tab.
+     Pre-157 used a flat fill plus a soft drop shadow. */
+  --tab-border-color: transparent !important;
+  --tab-border-color-hover: transparent !important;
+  --tab-border-color-selected: transparent !important;
+  --tab-border-color-selected-leading: transparent !important;
+  --tab-border-color-selected-trailing: transparent !important;
+  --tab-border-color-accent: linear-gradient(transparent, transparent) !important;
+  --tab-box-shadow-selected:
+    0 0 1px rgba(0, 0, 0, 0.15),
+    0 1px 2px rgba(0, 0, 0, 0.2) !important;
+
+  /* Nova's hover tint is stronger than the old one */
+  --tab-background-color-hover: color-mix(in srgb, currentColor 11%, transparent) !important;
+
+  /* Nova paints a violet→orange gradient across the toolbox */
+  --toolbox-background-gradient: none !important;
+}
+
+/* Direct rule as a safety net in case a future update renames the variable. */
+.tab-background {
+  border-radius: var(--uc-tab-radius) !important;
+}
+
+/* Height/margins are scoped to the horizontal strip so vertical tabs keep
+   their own sizing. */
+#tabbrowser-tabs[orient="horizontal"] {
+  --tab-min-height: var(--uc-tab-height) !important;
+  --tab-margin-block: var(--uc-tab-margin-block) !important;
+  --tab-group-label-size: 24px !important;
+  --tab-content-button-size: 24px !important;
+  --tab-content-button-padding: 6px !important;
+}
+
+/* Direct rules as a safety net in case a future update renames the variables
+   above. Same values, applied to the tab background itself. */
+#tabbrowser-tabs[orient="horizontal"] .tab-background {
+  border-radius: var(--uc-tab-radius) !important;
+  min-height: var(--uc-tab-height) !important;
+  margin-block: var(--uc-tab-margin-block) !important;
+}
+
+/* The active tab's flat background. Nova implements its gradient frame with a
+   two-layer background; replace the whole background rather than just the
+   colour, or the gradient stays visible. */
+:root:is([theme-in-app], :not([lwtheme])) {
+  --tab-background-color-selected: light-dark(#fff, rgba(106, 106, 120, 0.7)) !important;
+  --tab-text-color-selected: light-dark(rgb(21, 20, 26), #fff) !important;
+}
+
+.tab-background[selected]:not([multiselected]),
+.tabbrowser-tab[selected]:not([multiselected]) > .tab-stack > .tab-background {
+  background: var(--tab-background-color-selected) !important;
+}
+
+/* The Firefox View button copies the selected-tab gradient when open. */
+#TabsToolbar #firefox-view-button[open] > .toolbarbutton-icon {
+  background: var(--tab-background-color-selected) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Everything else that Nova turned into a pill
+   -------------------------------------------------------------------------- */
+
+:root {
+  --button-border-radius: var(--uc-corner-radius) !important;
+  --toolbarbutton-border-radius: var(--uc-corner-radius) !important;
+  --popup-border-radius: 8px !important;
+  --panel-menuitem-border-radius: 4px !important;
+  --input-search-border-radius: 4px !important;
+  --urlbar-border-radius: 8px !important;
+  --urlbarview-border-radius: 8px !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Optional: old Photon blue instead of Nova's violet accent
+   --------------------------------------------------------------------------
+   Uncomment this block if the purple tint bothers you too.
+   -------------------------------------------------------------------------- */
+/*
+:root {
+  --color-accent-primary: light-dark(#0060df, #00ddff) !important;
+  --color-accent-primary-hover: light-dark(#0250bb, #80ebff) !important;
+  --color-accent-primary-active: light-dark(#054096, #aaf2ff) !important;
+  --color-accent-primary-selected: light-dark(#0060df, #00ddff) !important;
+  --focus-outline-color: light-dark(#0061e0, #00ddff) !important;
+  --link-color: light-dark(#0060df, #00ddff) !important;
+  --link-color-hover: light-dark(#0250bb, #80ebff) !important;
+  --toolbarbutton-icon-fill-attention: light-dark(#0060df, #00ddff) !important;
+  --icon-color-information: light-dark(#0060df, #00ddff) !important;
+}
+*/
